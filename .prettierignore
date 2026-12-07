@@ -1,0 +1,8 @@
+# Kept hand-formatted on purpose (prettier would explode compact rules/tables): CSS, data tables, docs
+*.css
+*.md
+**/vendor/**
+*.min.*
+package-lock.json
+glyphs.js
+templates-wiki.js

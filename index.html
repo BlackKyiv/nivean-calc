@@ -1,218 +1,304 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nivean Calculator</title>
-  <meta name="description" content="Base-13 numbers and units of measurement of the Niveans (Iso Wars universe).">
-  <meta name="theme-color" content="#0f1720">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true" data-glyph="12"></span>
-      <div>
-        <h1>Nivean Calculator</h1>
-        <p class="sub">Base-13 numbers &amp; units of Niveus</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nivean Calculator</title>
+    <meta name="description" content="Base-13 numbers and units of measurement of the Niveans (Iso Wars universe)." />
+    <meta name="theme-color" content="#0f1720" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true" data-glyph="12"></span>
+        <div>
+          <h1>Nivean Calculator</h1>
+          <p class="sub">Base-13 numbers &amp; units of Niveus</p>
+        </div>
+        <button class="dir-toggle" id="dir-toggle" aria-label="Glyph writing direction"></button>
       </div>
-      <button class="dir-toggle" id="dir-toggle" aria-label="Glyph writing direction"></button>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="numbers" aria-selected="true">Numbers</button>
-      <button role="tab" data-tab="calc">Calculator</button>
-      <button role="tab" data-tab="read">Read image</button>
-      <button role="tab" data-tab="units">Units</button>
-      <button role="tab" data-tab="about">About</button>
-    </nav>
-  </header>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="numbers" aria-selected="true">Numbers</button>
+        <button role="tab" data-tab="calc">Calculator</button>
+        <button role="tab" data-tab="read">Read image</button>
+        <button role="tab" data-tab="units">Units</button>
+        <button role="tab" data-tab="about">About</button>
+      </nav>
+    </header>
 
-  <main>
-    <!-- NUMBERS -->
-    <section id="tab-numbers" class="panel" role="tabpanel">
-      <div class="card">
-        <h2>Number converter</h2>
-        <div class="field">
-          <label for="num-dec">Decimal (base 10)</label>
-          <input id="num-dec" inputmode="decimal" autocomplete="off" spellcheck="false" value="2197">
-        </div>
-        <div class="swap" aria-hidden="true">⇅</div>
-        <div class="field">
-          <label for="num-tri">Nivean (base 13, digits 0–9 A B C)</label>
-          <input id="num-tri" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        </div>
-        <p id="num-err" class="err" hidden></p>
-        <div class="glyph-out" id="num-glyphs" aria-live="polite"></div>
-        <div class="keypad mini" id="num-pad" aria-label="Nivean digit keypad"></div>
-        <dl class="breakdown" id="num-breakdown"></dl>
-      </div>
-
-      <div class="card">
-        <h2>Nivean digits</h2>
-        <div class="digit-table" id="digit-table"></div>
-      </div>
-    </section>
-
-    <!-- CALCULATOR -->
-    <section id="tab-calc" class="panel" role="tabpanel" hidden>
-      <div class="card calc">
-        <div class="calc-head">
-          <h2>Base-13 calculator</h2>
-          <div class="seg" role="radiogroup" aria-label="Input base">
-            <button data-mode="13" aria-pressed="true">Enter base 13</button>
-            <button data-mode="10" aria-pressed="false">Enter base 10</button>
-          </div>
-        </div>
-        <div class="screen">
-          <div class="expr" id="calc-expr" aria-live="polite"></div>
-          <div class="expr-glyphs" id="calc-expr-glyphs"></div>
-          <div class="result">
-            <div class="res-glyphs" id="calc-res-glyphs"></div>
-            <div class="res-line"><span class="tag">13</span><span id="calc-res-tri">0</span></div>
-            <div class="res-line"><span class="tag">10</span><span id="calc-res-dec">0</span></div>
-          </div>
-        </div>
-        <div class="keypad" id="calc-pad"></div>
-        <p class="hint">Keyboard works too: digits, A/B/C, + − * / ( ) . , Enter, Backspace, Esc.</p>
-      </div>
-    </section>
-
-    <!-- READ IMAGE -->
-    <section id="tab-read" class="panel" role="tabpanel" hidden>
-      <div class="card">
-        <h2>Read numerals from a picture</h2>
-        <p class="note">A photo, scan or screenshot with Nivean numerals. It is read on this device; nothing is uploaded.</p>
-        <div class="read-actions">
-          <label class="btn primary">Choose picture<input type="file" id="read-file" accept="image/*" hidden></label>
-          <button class="btn" id="read-paste">Paste</button>
-          <button class="btn" id="read-sample">Try a sample</button>
-        </div>
-        <p class="drop-hint note">…or drop a picture here, or press Ctrl/⌘+V.</p>
-        <div id="read-stage" hidden>
-          <div class="read-tools">
-            <div class="seg" id="read-view" role="radiogroup" aria-label="View">
-              <button data-view="picture" aria-pressed="true">Picture</button>
-              <button data-view="mask" aria-pressed="false">What it sees</button>
-            </div>
-            <button class="btn small" id="read-select" aria-pressed="false">Select area</button>
-            <button class="btn small" id="read-whole">Whole picture</button>
-            <select id="read-ink" aria-label="Ink colour">
-              <option value="auto">Ink: auto</option>
-              <option value="dark">Dark ink on light</option>
-              <option value="light">Light ink on dark</option>
-            </select>
-          </div>
-          <canvas id="read-canvas"></canvas>
-          <p id="read-status" class="note" aria-live="polite"></p>
-          <div id="read-results"></div>
-        </div>
-      </div>
-      <div class="card prose">
-        <h3 style="margin-top:0">Tips</h3>
-        <ul>
-          <li>Numbers are read in the direction set at the top (right to left by default, as Niveans write). Mirrored glyphs are recognised too.</li>
-          <li>Glyphs should be upright and separated by a little space; one number per line. A wide gap starts a new number.</li>
-          <li>If other things in the picture get in the way, use <b>Select area</b> and drag a box around the numerals.</li>
-          <li>Amber boxes are guesses it is unsure about. Tap a digit below the picture to correct it (the list shows the best and second guess).</li>
-          <li>A small dot low on the line is read as a point. Ordinary text lines are skipped.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- UNITS -->
-    <section id="tab-units" class="panel" role="tabpanel" hidden>
-      <div class="card">
-        <h2>Unit converter</h2>
-        <div class="seg wide" role="radiogroup" aria-label="Quantity" id="unit-cats">
-          <button data-cat="length" aria-pressed="true">Length</button>
-          <button data-cat="time" aria-pressed="false">Time</button>
-          <button data-cat="angle" aria-pressed="false">Angle</button>
-        </div>
-        <div class="unit-input">
-          <div class="field grow">
-            <label for="unit-val">Value</label>
-            <input id="unit-val" inputmode="decimal" autocomplete="off" spellcheck="false" value="1">
-          </div>
+    <main>
+      <!-- NUMBERS -->
+      <section id="tab-numbers" class="panel" role="tabpanel">
+        <div class="card">
+          <h2>Number converter</h2>
           <div class="field">
-            <label for="unit-base">Written in</label>
-            <select id="unit-base">
-              <option value="10">base 10</option>
-              <option value="13">base 13</option>
-            </select>
+            <label for="num-dec">Decimal (base 10)</label>
+            <input id="num-dec" inputmode="decimal" autocomplete="off" spellcheck="false" value="2197" />
           </div>
-          <div class="field grow">
-            <label for="unit-from">Unit</label>
-            <select id="unit-from"></select>
+          <div class="swap" aria-hidden="true">⇅</div>
+          <div class="field">
+            <label for="num-tri">Nivean (base 13, digits 0–9 A B C)</label>
+            <input id="num-tri" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          </div>
+          <p id="num-err" class="err" hidden></p>
+          <div class="glyph-out" id="num-glyphs" aria-live="polite"></div>
+          <div class="keypad mini" id="num-pad" aria-label="Nivean digit keypad"></div>
+          <dl class="breakdown" id="num-breakdown"></dl>
+        </div>
+
+        <div class="card">
+          <h2>Nivean digits</h2>
+          <div class="digit-table" id="digit-table"></div>
+        </div>
+      </section>
+
+      <!-- CALCULATOR -->
+      <section id="tab-calc" class="panel" role="tabpanel" hidden>
+        <div class="card calc">
+          <div class="calc-head">
+            <h2>Base-13 calculator</h2>
+            <div class="seg" role="radiogroup" aria-label="Input base">
+              <button data-mode="13" aria-pressed="true">Enter base 13</button>
+              <button data-mode="10" aria-pressed="false">Enter base 10</button>
+            </div>
+          </div>
+          <div class="screen">
+            <div class="expr" id="calc-expr" aria-live="polite"></div>
+            <div class="expr-glyphs" id="calc-expr-glyphs"></div>
+            <div class="result">
+              <div class="res-glyphs" id="calc-res-glyphs"></div>
+              <div class="res-line"><span class="tag">13</span><span id="calc-res-tri">0</span></div>
+              <div class="res-line"><span class="tag">10</span><span id="calc-res-dec">0</span></div>
+            </div>
+          </div>
+          <div class="keypad" id="calc-pad"></div>
+          <p class="hint">Keyboard works too: digits, A/B/C, + − * / ( ) . , Enter, Backspace, Esc.</p>
+        </div>
+      </section>
+
+      <!-- READ IMAGE -->
+      <section id="tab-read" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Read numerals from a picture</h2>
+          <p class="note">
+            A photo, scan or screenshot with Nivean numerals. It is read on this device; nothing is uploaded.
+          </p>
+          <div class="read-actions">
+            <label class="btn primary"
+              >Choose picture<input type="file" id="read-file" accept="image/*" hidden
+            /></label>
+            <button class="btn" id="read-paste">Paste</button>
+            <button class="btn" id="read-sample">Try a sample</button>
+          </div>
+          <p class="drop-hint note">…or drop a picture here, or press Ctrl/⌘+V.</p>
+          <div id="read-stage" hidden>
+            <div class="read-tools">
+              <div class="seg" id="read-view" role="radiogroup" aria-label="View">
+                <button data-view="picture" aria-pressed="true">Picture</button>
+                <button data-view="mask" aria-pressed="false">What it sees</button>
+              </div>
+              <button class="btn small" id="read-select" aria-pressed="false">Select area</button>
+              <button class="btn small" id="read-whole">Whole picture</button>
+              <select id="read-ink" aria-label="Ink colour">
+                <option value="auto">Ink: auto</option>
+                <option value="dark">Dark ink on light</option>
+                <option value="light">Light ink on dark</option>
+              </select>
+            </div>
+            <canvas id="read-canvas"></canvas>
+            <p id="read-status" class="note" aria-live="polite"></p>
+            <div id="read-results"></div>
           </div>
         </div>
-        <p id="unit-err" class="err" hidden></p>
-        <div class="glyph-out small" id="unit-in-glyphs"></div>
-        <table class="results" id="unit-results">
-          <thead><tr><th>Unit</th><th>Base 10</th><th>Base 13</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <div id="compass-wrap" hidden>
-          <h3>On the Nivean compass</h3>
-          <div class="compass-row">
-            <svg id="compass" viewBox="-110 -110 220 220" role="img" aria-label="Nivean compass"></svg>
-            <p id="compass-text" class="note"></p>
+        <div class="card prose">
+          <h3 style="margin-top:0">Tips</h3>
+          <ul>
+            <li>
+              Numbers are read in the direction set at the top (right to left by default, as Niveans write). Mirrored
+              glyphs are recognised too.
+            </li>
+            <li>
+              Glyphs should be upright and separated by a little space; one number per line. A wide gap starts a new
+              number.
+            </li>
+            <li>
+              If other things in the picture get in the way, use <b>Select area</b> and drag a box around the numerals.
+            </li>
+            <li>
+              Amber boxes are guesses it is unsure about. Tap a digit below the picture to correct it (the list shows
+              the best and second guess).
+            </li>
+            <li>A small dot low on the line is read as a point. Ordinary text lines are skipped.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- UNITS -->
+      <section id="tab-units" class="panel" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Unit converter</h2>
+          <div class="seg wide" role="radiogroup" aria-label="Quantity" id="unit-cats">
+            <button data-cat="length" aria-pressed="true">Length</button>
+            <button data-cat="time" aria-pressed="false">Time</button>
+            <button data-cat="angle" aria-pressed="false">Angle</button>
+          </div>
+          <div class="unit-input">
+            <div class="field grow">
+              <label for="unit-val">Value</label>
+              <input id="unit-val" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" />
+            </div>
+            <div class="field">
+              <label for="unit-base">Written in</label>
+              <select id="unit-base">
+                <option value="10">base 10</option>
+                <option value="13">base 13</option>
+              </select>
+            </div>
+            <div class="field grow">
+              <label for="unit-from">Unit</label>
+              <select id="unit-from"></select>
+            </div>
+          </div>
+          <p id="unit-err" class="err" hidden></p>
+          <div class="glyph-out small" id="unit-in-glyphs"></div>
+          <table class="results" id="unit-results">
+            <thead>
+              <tr>
+                <th>Unit</th>
+                <th>Base 10</th>
+                <th>Base 13</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="compass-wrap" hidden>
+            <h3>On the Nivean compass</h3>
+            <div class="compass-row">
+              <svg id="compass" viewBox="-110 -110 220 220" role="img" aria-label="Nivean compass"></svg>
+              <p id="compass-text" class="note"></p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <details class="card settings">
-        <summary>Assumptions (editable)</summary>
-        <p class="note">The sources give approximate values. Change them here; they are saved in this browser.</p>
-        <div class="unit-input">
-          <div class="field grow">
-            <label for="set-procul">1 procul in metres</label>
-            <input id="set-procul" inputmode="decimal" value="9.6">
+        <details class="card settings">
+          <summary>Assumptions (editable)</summary>
+          <p class="note">The sources give approximate values. Change them here; they are saved in this browser.</p>
+          <div class="unit-input">
+            <div class="field grow">
+              <label for="set-procul">1 procul in metres</label>
+              <input id="set-procul" inputmode="decimal" value="9.6" />
+            </div>
+            <div class="field grow">
+              <label for="set-day">1 Nivean day in Earth hours</label>
+              <input id="set-day" inputmode="decimal" value="11" />
+            </div>
+            <div class="field grow">
+              <label for="set-year">1 Nivean year in Nivean days</label>
+              <input id="set-year" inputmode="decimal" value="982" />
+            </div>
           </div>
-          <div class="field grow">
-            <label for="set-day">1 Nivean day in Earth hours</label>
-            <input id="set-day" inputmode="decimal" value="11">
-          </div>
-          <div class="field grow">
-            <label for="set-year">1 Nivean year in Nivean days</label>
-            <input id="set-year" inputmode="decimal" value="982">
-          </div>
+          <button class="link" id="set-reset">Reset to defaults</button>
+        </details>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="tab-about" class="panel" role="tabpanel" hidden>
+        <div class="card prose">
+          <h2>About the Niveans' system</h2>
+          <p>
+            The <a href="https://isowars.miraheze.org/wiki/Niveans" target="_blank" rel="noopener">Niveans</a> of the
+            planet Niveus have thirteen fingers, so they count in <strong>base 13</strong> (tridecimal). Digits ten,
+            eleven and twelve are written here as <b>A</b>, <b>B</b> and <b>C</b>.
+          </p>
+          <p>
+            Nivean numbers are written <strong>right to left</strong>: the most significant digit is on the right. A
+            date reading "NIVEUS 20099AE" shows the glyphs 1&nbsp;C&nbsp;1&nbsp;9 from left to right, which read from
+            the right are 91C1 in base 13 = 9·2197 + 1·169 + 12·13 + 1 = 20099. The glyphs are also <em>mirrored</em> in
+            right-to-left writing: there the C has its corner squares top-left, top-right and bottom-left (the wiki
+            chart has bottom-right), and the 2's slash runs the other way. With the switch at the top on <b>RTL</b>,
+            this app writes numbers right to left with mirrored glyphs; <b>LTR</b> uses the chart's forms in European
+            order. The image reader accepts both. Base-13 text such as 91C1 always stays in the usual left-to-right
+            notation.
+          </p>
+          <h3>Units</h3>
+          <table class="ref">
+            <tr>
+              <th>Unit</th>
+              <th>Definition</th>
+              <th>In base 13</th>
+            </tr>
+            <tr>
+              <td>procul</td>
+              <td>about 9.6 m</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>ampliprocul</td>
+              <td>2197 procul (13³), about 21 km</td>
+              <td>1000 procul</td>
+            </tr>
+            <tr>
+              <td>Nivean day</td>
+              <td>about 11 Earth hours</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>aeta</td>
+              <td>a month-like unit: ⅐ of a year, about 140 Nivean days</td>
+              <td>≈ AA days</td>
+            </tr>
+            <tr>
+              <td>Nivean year</td>
+              <td>about 982 Nivean days (7 aeta)</td>
+              <td>≈ 5A7 days</td>
+            </tr>
+            <tr>
+              <td>pars</td>
+              <td>1⁄1352 of a full circle (the Nivean "degree")</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>cardinal step</td>
+              <td>⅛ circle = 169 pars (13²), e.g. N → NE</td>
+              <td>100 pars</td>
+            </tr>
+          </table>
+          <h3>Bearings</h3>
+          <p>
+            A Nivean compass has 1352 pars and 8 cardinal directions, shown here with the human names N, NE, E, SE, S,
+            SW, W and NW. For travel, Niveans name only <b>North</b> or <b>South</b> and add how far off that axis the
+            heading is: <b>positive pars clockwise, negative pars counterclockwise</b>. So NE is <b>N +169</b>, East is
+            <b>N +338</b> (or S −338), SW is <b>S +169</b> and NW is <b>N −169</b>. A million years of crossing endless
+            ice sheets, where getting lost in a blizzard means death, have hardwired precise bearings into the Nivean
+            brain.
+          </p>
+          <p>
+            In <b>Units → Angle</b>, pick "travel bearing" to type a heading such as <code>N+169</code> or
+            <code>S-40</code>; every angle is also shown in this notation and on the compass.
+          </p>
+          <h3>Sources and assumptions</h3>
+          <ul>
+            <li>
+              Values come from the
+              <a href="https://isowars.miraheze.org/wiki/Niveans" target="_blank" rel="noopener">wiki</a> and the Iso
+              Wars FAQ. Where they differ, the FAQ wins: the wiki's older figures were a procul "a bit less than 10 m",
+              a year of 1274 days and an aeta of 182 days.
+            </li>
+            <li>
+              Procul (9.6 m), day (11 h) and year (982 days) are approximate; change them under Units → Assumptions. An
+              aeta is always ⅐ of the year.
+            </li>
+            <li>
+              The <b>radix point</b> (the "decimal" point for fractions) has no known Nivean glyph, so a dot is used.
+            </li>
+          </ul>
+          <p class="note">Fan-made tool. Iso Wars and the Niveans belong to their creators.</p>
         </div>
-        <button class="link" id="set-reset">Reset to defaults</button>
-      </details>
-    </section>
+      </section>
+    </main>
 
-    <!-- ABOUT -->
-    <section id="tab-about" class="panel" role="tabpanel" hidden>
-      <div class="card prose">
-        <h2>About the Niveans' system</h2>
-        <p>The <a href="https://isowars.miraheze.org/wiki/Niveans" target="_blank" rel="noopener">Niveans</a> of the planet Niveus have thirteen fingers, so they count in <strong>base 13</strong> (tridecimal). Digits ten, eleven and twelve are written here as <b>A</b>, <b>B</b> and <b>C</b>.</p>
-        <p>Nivean numbers are written <strong>right to left</strong>: the most significant digit is on the right. A date reading "NIVEUS 20099AE" shows the glyphs 1&nbsp;C&nbsp;1&nbsp;9 from left to right, which read from the right are 91C1 in base 13 = 9·2197 + 1·169 + 12·13 + 1 = 20099. The glyphs are also <em>mirrored</em> in right-to-left writing: there the C has its corner squares top-left, top-right and bottom-left (the wiki chart has bottom-right), and the 2's slash runs the other way. With the switch at the top on <b>RTL</b>, this app writes numbers right to left with mirrored glyphs; <b>LTR</b> uses the chart's forms in European order. The image reader accepts both. Base-13 text such as 91C1 always stays in the usual left-to-right notation.</p>
-        <h3>Units</h3>
-        <table class="ref">
-          <tr><th>Unit</th><th>Definition</th><th>In base 13</th></tr>
-          <tr><td>procul</td><td>about 9.6 m</td><td>1</td></tr>
-          <tr><td>ampliprocul</td><td>2197 procul (13³), about 21 km</td><td>1000 procul</td></tr>
-          <tr><td>Nivean day</td><td>about 11 Earth hours</td><td>1</td></tr>
-          <tr><td>aeta</td><td>a month-like unit: ⅐ of a year, about 140 Nivean days</td><td>≈ AA days</td></tr>
-          <tr><td>Nivean year</td><td>about 982 Nivean days (7 aeta)</td><td>≈ 5A7 days</td></tr>
-          <tr><td>pars</td><td>1⁄1352 of a full circle (the Nivean "degree")</td><td>1</td></tr>
-          <tr><td>cardinal step</td><td>⅛ circle = 169 pars (13²), e.g. N → NE</td><td>100 pars</td></tr>
-        </table>
-        <h3>Bearings</h3>
-        <p>A Nivean compass has 1352 pars and 8 cardinal directions, shown here with the human names N, NE, E, SE, S, SW, W and NW. For travel, Niveans name only <b>North</b> or <b>South</b> and add how far off that axis the heading is: <b>positive pars clockwise, negative pars counterclockwise</b>. So NE is <b>N +169</b>, East is <b>N +338</b> (or S −338), SW is <b>S +169</b> and NW is <b>N −169</b>. A million years of crossing endless ice sheets, where getting lost in a blizzard means death, have hardwired precise bearings into the Nivean brain.</p>
-        <p>In <b>Units → Angle</b>, pick "travel bearing" to type a heading such as <code>N+169</code> or <code>S-40</code>; every angle is also shown in this notation and on the compass.</p>
-        <h3>Sources and assumptions</h3>
-        <ul>
-          <li>Values come from the <a href="https://isowars.miraheze.org/wiki/Niveans" target="_blank" rel="noopener">wiki</a> and the Iso Wars FAQ. Where they differ, the FAQ wins: the wiki's older figures were a procul "a bit less than 10 m", a year of 1274 days and an aeta of 182 days.</li>
-          <li>Procul (9.6 m), day (11 h) and year (982 days) are approximate; change them under Units → Assumptions. An aeta is always ⅐ of the year.</li>
-          <li>The <b>radix point</b> (the "decimal" point for fractions) has no known Nivean glyph, so a dot is used.</li>
-        </ul>
-        <p class="note">Fan-made tool. Iso Wars and the Niveans belong to their creators.</p>
-      </div>
-    </section>
-  </main>
-
-  <script src="app.js" type="module"></script>
-</body>
+    <script src="app.js" type="module"></script>
+  </body>
 </html>
